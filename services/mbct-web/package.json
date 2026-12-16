@@ -1,0 +1,25 @@
+{
+  "name": "mbct-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:connected": "swa start http://localhost:5173 --api-location ../mbct-api --swa-config-location public",
+    "build": "tsc && vite build",
+    "test": "node --experimental-strip-types --test tests/format.test.ts",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@azure/static-web-apps-cli": "^2.1.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.2.3",
+    "esbuild": "0.25.11",
+    "typescript": "~7.0.2",
+    "vite": "^7.3.8"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

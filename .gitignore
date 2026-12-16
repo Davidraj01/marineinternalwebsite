@@ -1,0 +1,35 @@
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+venv/
+services/mbct-api/.venv/
+services/mbct-api/local.settings.json
+
+# Node dependencies
+node_modules/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Logs
+*.log
+
+# Large video files
+media/videos/dolphin.mp4
+media/videos/dolphin_compressed.mp4
+
+# Dependencies
+node_modules/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Backend logs
+*.log
+
+# Large video files
+media/videos/*.mp4
