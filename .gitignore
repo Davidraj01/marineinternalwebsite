@@ -32,3 +32,5 @@ node_modules/
 
 # Root-level accidental lockfile only
 /package-lock.json
+# Videos stored in Cloudinary
+/media/videos/
