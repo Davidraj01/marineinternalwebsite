@@ -8,19 +8,19 @@
   "routes": [
     {
       "route": "/admin/*",
-      "allowedRoles": ["authenticated"]
+      "allowedRoles": ["Administrator"]
     },
     {
       "route": "/api/ai/*",
-      "allowedRoles": ["anonymous"]
+      "allowedRoles": ["Management", "Administrator"]
     },
     {
       "route": "/api/media*",
-      "allowedRoles": ["anonymous"]
+      "allowedRoles": ["Management", "Administrator"]
     },
     {
-      "route": "/api/health",
-      "allowedRoles": ["anonymous"]
+      "route": "/*",
+      "allowedRoles": ["Management", "Administrator"]
     }
   ],
   "navigationFallback": {

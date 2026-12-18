@@ -38,9 +38,11 @@ export type AuthResponse = {
   clientPrincipal?: {
     userId?: string;
     userDetails?: string;
+    userRoles?: string[];
   } | null;
   userId?: string;
   userDetails?: string;
+  userRoles?: string[];
 };
 
 export type ChatMessage = {

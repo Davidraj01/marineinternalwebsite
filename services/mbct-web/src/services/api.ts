@@ -1,7 +1,26 @@
 import type { AuthResponse, ChatLanguage, MediaRecord, UploadResult } from '../types/media';
 
 const rawApiBaseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api';
-export const signInUrl = '/.auth/login/local?post_login_redirect_uri=%2Fadmin%2Fmedia';
+
+export type Role = 'Administrator' | 'Management';
+export type AuthUser = {
+  userId: string;
+  name: string;
+  roles: string[];
+};
+
+export const ADMIN_ROLES: Role[] = ['Administrator'];
+export const STAFF_ROLES: Role[] = ['Management', 'Administrator'];
+
+export function hasAnyRole(user: AuthUser | null, roles: Role[]): boolean {
+  return Boolean(user && roles.some((role) => user.roles.includes(role)));
+}
+
+export function signInUrlFor(redirect = '/'): string {
+  return `/.auth/login/local?post_login_redirect_uri=${encodeURIComponent(redirect)}`;
+}
+
+export const signInUrl = signInUrlFor('/');
 
 export function getApiUrl(path: string, baseUrl: string = rawApiBaseUrl): string {
   return `${baseUrl.replace(/\/$/, '')}${path}`;
@@ -32,18 +51,25 @@ export async function fetchApiHealth(): Promise<{ status: 'ok' | 'degraded'; dat
   };
 }
 
-export async function fetchCurrentUser(): Promise<string> {
+export async function fetchCurrentUser(): Promise<AuthUser | null> {
   const response = await fetch('/.auth/me', { credentials: 'include' });
   if (!response.ok) {
     throw new Error(`Could not check sign-in status (${response.status}).`);
   }
   const contentType = response.headers.get('content-type') ?? '';
   if (!contentType.includes('application/json')) {
-    return '';
+    return null;
   }
   const principal = (await response.json()) as AuthResponse;
   const user = principal.clientPrincipal ?? principal;
-  return user.userId ? (user.userDetails?.trim() || 'Team member') : '';
+  if (!user.userId) {
+    return null;
+  }
+  return {
+    userId: user.userId,
+    name: user.userDetails?.trim() || 'Team member',
+    roles: Array.isArray(user.userRoles) ? user.userRoles : [],
+  };
 }
 
 export async function fetchMediaRecords(signal?: AbortSignal): Promise<MediaRecord[]> {

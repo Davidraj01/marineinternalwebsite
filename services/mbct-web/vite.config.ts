@@ -51,11 +51,16 @@ export default defineConfig({
         target: 'http://127.0.0.1:7071',
         changeOrigin: true,
         configure(proxy) {
-          proxy.on('proxyReq', (proxyReq) => {
+          proxy.on('proxyReq', (proxyReq, req) => {
+            const isSignedIn = req.headers.cookie?.includes('auth=local-admin');
+            if (!isSignedIn) {
+              proxyReq.removeHeader('x-ms-client-principal');
+              return;
+            }
             const principal = Buffer.from(JSON.stringify({
-              userId: 'local-team-user',
-              userDetails: 'Local team',
-              userRoles: ['authenticated'],
+              userId: 'local-admin-user',
+              userDetails: 'Local Administrator',
+              userRoles: ['authenticated', 'Administrator'],
             })).toString('base64');
             proxyReq.setHeader('x-ms-client-principal', principal);
           });
@@ -66,13 +71,13 @@ export default defineConfig({
         changeOrigin: true,
         bypass(req, res, options) {
           if (req.url === '/.auth/me') {
-            const isAuthenticated = req.headers.cookie?.includes('auth=local');
+            const isAuthenticated = req.headers.cookie?.includes('auth=local-admin');
             if (isAuthenticated) {
               const principal = {
                 clientPrincipal: {
-                  userId: 'local-team-user',
-                  userDetails: 'Local team',
-                  userRoles: ['authenticated'],
+                  userId: 'local-admin-user',
+                  userDetails: 'Local Administrator',
+                  userRoles: ['authenticated', 'Administrator'],
                 },
               };
               res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -87,7 +92,7 @@ export default defineConfig({
             const redirectUri = url.searchParams.get('post_logout_redirect_uri') || '/';
             res.writeHead(302, { 
               Location: redirectUri,
-              'Set-Cookie': 'auth=local; Max-Age=0; Path=/'
+              'Set-Cookie': 'auth=local-admin; Max-Age=0; Path=/'
             });
             res.end();
             return true;

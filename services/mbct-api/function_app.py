@@ -60,7 +60,11 @@ def error_response(code: str, message: str, status_code: int, request_id: str | 
     )
 
 
+ALLOWED_API_ROLES = frozenset({"Management", "Administrator"})
+
+
 def is_authenticated(request: func.HttpRequest) -> bool:
+    """Allow only signed-in users with the Management or Administrator role."""
     principal_header = request.headers.get("x-ms-client-principal")
     if not principal_header:
         return False
@@ -68,10 +72,12 @@ def is_authenticated(request: func.HttpRequest) -> bool:
         principal = json.loads(base64.b64decode(principal_header, validate=True))
     except (binascii.Error, ValueError, json.JSONDecodeError):
         return False
-    if not isinstance(principal, dict):
+    if not isinstance(principal, dict) or not principal.get("userId"):
         return False
     roles = principal.get("userRoles")
-    return bool(principal.get("userId")) and isinstance(roles, list) and "authenticated" in roles
+    if not isinstance(roles, list):
+        return False
+    return bool(ALLOWED_API_ROLES.intersection(role for role in roles if isinstance(role, str)))
 
 
 def handle_error(error: Exception, request_id: str | None = None) -> func.HttpResponse:
@@ -142,6 +148,10 @@ def get_health(request: func.HttpRequest) -> func.HttpResponse:
 def get_media(request: func.HttpRequest) -> func.HttpResponse:
     req_id = _request_id(request)
     started_at = time.perf_counter()
+    if not is_authenticated(request):
+        response = error_response("UNAUTHORIZED", "Sign in with a Management or Administrator account.", 401, request_id=req_id)
+        _log_request(req_id, "GET", "/api/media", response.status_code, started_at)
+        return response
     try:
         limit, cursor = parse_pagination(request.params)
         payload = list_media(limit=limit, cursor=cursor)
@@ -157,7 +167,7 @@ def post_media_bulk(request: func.HttpRequest) -> func.HttpResponse:
     req_id = _request_id(request)
     started_at = time.perf_counter()
     if not is_authenticated(request):
-        response = error_response("UNAUTHORIZED", "Sign in to upload media.", 401, request_id=req_id)
+        response = error_response("UNAUTHORIZED", "Sign in with a Management or Administrator account.", 401, request_id=req_id)
         _log_request(req_id, "POST", "/api/media/bulk", response.status_code, started_at)
         return response
     try:
@@ -179,7 +189,7 @@ def put_media_thumbnail(request: func.HttpRequest) -> func.HttpResponse:
     req_id = _request_id(request)
     started_at = time.perf_counter()
     if not is_authenticated(request):
-        response = error_response("UNAUTHORIZED", "Sign in to update media.", 401, request_id=req_id)
+        response = error_response("UNAUTHORIZED", "Sign in with a Management or Administrator account.", 401, request_id=req_id)
         _log_request(req_id, "PUT", "/api/media/thumbnail", response.status_code, started_at)
         return response
     try:
@@ -200,7 +210,7 @@ def patch_media(request: func.HttpRequest) -> func.HttpResponse:
     req_id = _request_id(request)
     started_at = time.perf_counter()
     if not is_authenticated(request):
-        response = error_response("UNAUTHORIZED", "Sign in to update media.", 401, request_id=req_id)
+        response = error_response("UNAUTHORIZED", "Sign in with a Management or Administrator account.", 401, request_id=req_id)
         _log_request(req_id, "PATCH", "/api/media", response.status_code, started_at)
         return response
     try:
@@ -218,6 +228,10 @@ def patch_media(request: func.HttpRequest) -> func.HttpResponse:
 def post_ai_chat(request: func.HttpRequest) -> func.HttpResponse:
     req_id = _request_id(request)
     started_at = time.perf_counter()
+    if not is_authenticated(request):
+        response = error_response("UNAUTHORIZED", "Sign in with a Management or Administrator account.", 401, request_id=req_id)
+        _log_request(req_id, "POST", "/api/ai/chat", response.status_code, started_at)
+        return response
     try:
         body = _parse_json_body(request)
         message = body.get("message")

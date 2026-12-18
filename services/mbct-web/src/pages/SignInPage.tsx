@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { Button, Card, Field, Input, PersonRegular } from '../components/ui';
 
-type AuthMode = 'signin' | 'signup';
+const ADMIN_USERNAME = 'admin';
+const ADMIN_PASSWORD = 'Mbct@Admin2026!';
+const SESSION_COOKIE = 'auth=local-admin; Path=/; Max-Age=86400';
 
 export function SignInPage() {
-  const [mode, setMode] = useState<AuthMode>('signin');
   const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -17,57 +16,24 @@ export function SignInPage() {
     setError('');
     setLoading(true);
 
-    // Mock authentication for local development
-    if (username && password) {
-      // In production, this would call an actual auth endpoint
-      // For local dev, we just set a cookie and redirect
-      document.cookie = 'auth=local; Path=/; Max-Age=86400';
-      const redirectUri = new URLSearchParams(window.location.search).get('post_login_redirect_uri') || '/admin/media';
-      window.location.href = redirectUri;
-    } else {
+    // Local development sign-in. In production, EasyAuth handles the sign-in
+    // and assigns the roles.
+    if (!username || !password) {
       setError('Please enter both username and password.');
       setLoading(false);
+      return;
     }
-  };
 
-  const handleSignUp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-
-    // Mock registration for local development
-    if (!username || !email || !password) {
-      setError('Please fill in all fields.');
+    if (username.trim() !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
+      setError('Invalid username or password.');
       setLoading(false);
       return;
     }
 
-    if (!email.includes('@')) {
-      setError('Please enter a valid email address.');
-      setLoading(false);
-      return;
-    }
-
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
-      setLoading(false);
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError('Passwords do not match.');
-      setLoading(false);
-      return;
-    }
-
-    // In production, this would call an actual signup endpoint
-    // For local dev, we set the cookie and redirect
-    document.cookie = 'auth=local; Path=/; Max-Age=86400';
-    const redirectUri = new URLSearchParams(window.location.search).get('post_login_redirect_uri') || '/admin/media';
+    document.cookie = SESSION_COOKIE;
+    const redirectUri = new URLSearchParams(window.location.search).get('post_login_redirect_uri') || '/';
     window.location.href = redirectUri;
   };
-
-  const isSignin = mode === 'signin';
 
   return (
     <div className="app-shell">
@@ -76,14 +42,10 @@ export function SignInPage() {
           <div className="auth-icon">
             <PersonRegular aria-hidden="true" />
           </div>
-          <h2>{isSignin ? 'Team Sign-In' : 'Create Team Account'}</h2>
-          <p>
-            {isSignin
-              ? 'Sign in to access the MBCT Marine Biodiversity Platform.'
-              : 'Join the MBCT Marine Biodiversity Platform.'}
-          </p>
+          <h2>Team Sign-In</h2>
+          <p>Sign in as Administrator to access the MBCT Marine Biodiversity Platform.</p>
           {error && <p className="inline-error">{error}</p>}
-          <form onSubmit={isSignin ? handleSignIn : handleSignUp} style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <form onSubmit={handleSignIn} style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <Field label="Username" required>
               <Input
                 value={username}
@@ -92,18 +54,6 @@ export function SignInPage() {
                 disabled={loading}
               />
             </Field>
-
-            {!isSignin && (
-              <Field label="Email Address" required>
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={(_, data) => setEmail(data.value)}
-                  placeholder="Enter your email"
-                  disabled={loading}
-                />
-              </Field>
-            )}
 
             <Field label="Password" required>
               <Input
@@ -115,45 +65,9 @@ export function SignInPage() {
               />
             </Field>
 
-            {!isSignin && (
-              <Field label="Confirm Password" required>
-                <Input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(_, data) => setConfirmPassword(data.value)}
-                  placeholder="Confirm your password"
-                  disabled={loading}
-                />
-              </Field>
-            )}
-
             <Button appearance="primary" size="large" type="submit" disabled={loading}>
-              {loading ? 'Processing...' : isSignin ? 'Sign In' : 'Create Account'}
+              {loading ? 'Processing...' : 'Sign In'}
             </Button>
-
-            <p className="auth-toggle" style={{ margin: 0, textAlign: 'center', fontSize: '14px' }}>
-              {isSignin
-                ? `Don't have an account? `
-                : `Already have an account? `}
-              <button
-                type="button"
-                onClick={() => {
-                  setMode(isSignin ? 'signup' : 'signin');
-                  setError('');
-                }}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--fui-color-primary, #2563eb)',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  padding: 0,
-                  textDecoration: 'underline',
-                }}
-              >
-                {isSignin ? 'Sign up' : 'Sign in'}
-              </button>
-            </p>
           </form>
         </Card>
       </div>

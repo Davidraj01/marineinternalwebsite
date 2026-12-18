@@ -8,7 +8,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
 } from 'react';
-import { fetchApiHealth, fetchCurrentUser, signInUrl } from '../services/api';
+import { fetchApiHealth, fetchCurrentUser, signInUrl, type AuthUser } from '../services/api';
 
 export type IconName =
   | 'home'
@@ -274,7 +274,7 @@ export function WorkspaceShell({
   children: ReactNode;
   flush?: boolean;
 }) {
-  const [currentUser, setCurrentUser] = useState<string>('');
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [health, setHealth] = useState<'checking' | 'ok' | 'degraded'>('checking');
   const [dbState, setDbState] = useState<string>('checking');
 
@@ -305,7 +305,7 @@ export function WorkspaceShell({
     };
   }, []);
 
-  const userInitial = (currentUser?.[0] || 'T').toUpperCase();
+  const userInitial = (currentUser?.name?.[0] || 'T').toUpperCase();
 
   return (
     <div className="enterprise-shell">
@@ -419,7 +419,7 @@ export function WorkspaceShell({
                 <span className="avatar-dot" aria-hidden="true">
                   {userInitial}
                 </span>
-                <span className="account-name">{currentUser}</span>
+                <span className="account-name">{currentUser.name}</span>
                 <span className="account-action">Sign out</span>
               </a>
             ) : (

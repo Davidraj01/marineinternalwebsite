@@ -19,9 +19,11 @@ import {
   WorkspaceShell,
 } from '../components/ui';
 import {
+  ADMIN_ROLES,
   fetchCurrentUser,
   fetchMediaRecords,
-  signInUrl,
+  hasAnyRole,
+  signInUrlFor,
   updateMediaRecord,
   uploadBulkMedia,
   uploadMediaThumbnail,
@@ -62,7 +64,7 @@ export function MediaLibraryPage() {
     let active = true;
     fetchCurrentUser()
       .then((user) => {
-        if (active) setAuthenticated(Boolean(user));
+        if (active) setAuthenticated(hasAnyRole(user, ADMIN_ROLES));
       })
       .catch((error: unknown) => {
         if (active) {
@@ -386,11 +388,11 @@ export function MediaLibraryPage() {
             <div className="auth-icon">
               <PersonRegular aria-hidden="true" />
             </div>
-            <h2>Team Sign-In Required</h2>
-            <p>The media asset registry is restricted to internal team members. Sign in to upload or edit records.</p>
+            <h2>Administrator Sign-In Required</h2>
+            <p>The media asset registry is restricted to Administrators. Sign in with an Administrator account to upload or edit records.</p>
             {authError && <p className="inline-error">{authError}</p>}
-            <Button as="a" href={signInUrl} appearance="primary" size="large">
-              Sign in with Team Account
+            <Button as="a" href={signInUrlFor('/admin/media')} appearance="primary" size="large">
+              Sign in as Administrator
             </Button>
           </Card>
         )}
