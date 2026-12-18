@@ -4,6 +4,8 @@ import path from 'node:path';
 
 export default defineConfig({
   server: {
+    port: 5176,
+    strictPort: true,
     configureServer(server) {
       // SPA fallback: serve index.html for all client-side routes
       // Position 'first' ensures this runs BEFORE the proxy,
@@ -81,7 +83,7 @@ export default defineConfig({
             }
             return true;
           } else if (req.url.startsWith('/.auth/logout')) {
-            const url = new URL(req.url, 'http://localhost:5173');
+            const url = new URL(req.url, 'http://localhost:5176');
             const redirectUri = url.searchParams.get('post_logout_redirect_uri') || '/';
             res.writeHead(302, { 
               Location: redirectUri,
