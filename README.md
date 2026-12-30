@@ -34,7 +34,9 @@ npm run dev:connected
 Or run services individually:
 - Frontend: `cd services/mbct-web && npm run dev` (`http://localhost:5176`)
 - Backend: `cd services/mbct-api && func start --cors * --port 7071` (`http://127.0.0.1:7071`)
-
+  password
+  username :admin
+password:Mbct@Admin2026!
 ## Testing & Verification
 
 ```bash
